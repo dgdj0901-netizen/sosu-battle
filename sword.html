@@ -84,7 +84,10 @@ body.compact .banner{aspect-ratio:auto;height:96px;object-fit:cover;object-posit
 .rules .hl{color:var(--gold);font-family:var(--f-num);font-weight:600}
 
 .codex-wrap{overflow-x:auto;margin:0 -4px 22px;padding:0 4px 6px}
-.codex{display:grid;grid-template-columns:repeat(10,minmax(64px,1fr));gap:6px;min-width:660px}
+.codex{display:grid;grid-template-columns:repeat(9,minmax(64px,1fr));gap:6px;min-width:620px}
+.codex .grc{display:block;margin-top:2px;font-size:11px;font-weight:700;color:var(--grc)}
+.gr{display:inline-block;vertical-align:middle;font-family:var(--f-body);font-weight:700;font-size:12px;line-height:1;padding:4px 8px;border-radius:999px;color:#14101c;background:var(--grc);margin-left:6px;text-shadow:none;letter-spacing:0}
+.gr.top{background:linear-gradient(90deg,#ff6b6b,#ffd25e,#5fdc9c,#59c8ff,#c07bff)}
 .codex figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px 8px;border-radius:12px;background:radial-gradient(ellipse 70% 50% at 50% 70%,color-mix(in srgb,var(--c) 22%,transparent),transparent 75%),var(--bg-2);border:1px solid var(--line)}
 .codex .sv{width:36px;height:114px}
 .codex .sv svg{width:100%;height:100%;overflow:visible}
@@ -518,18 +521,36 @@ const REDUCED=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").
 /* =========================================================
    검 단계
    ========================================================= */
+const GRADES={"일반":"#a7a3b5","고급":"#5fdc9c","희귀":"#59c8ff","영웅":"#c07bff","전설":"#ffb347","신화":"#ff5d6c","초월":"#ffffff"};
 const TIERS=[
-  {at:0,   name:"나무 검",          c:"#d9a46c", blade:["#e6b47c","#9a6334"], guard:["#8a5a2e","#4f3017"], grip:"#3d2716", wrap:"#7a4d27", style:"bar",   wood:true},
-  {at:15,  name:"돌 검",            c:"#b9bcc2", blade:["#c6c9ce","#6f7379"], guard:["#777b82","#44474d"], grip:"#3a2a1e", wrap:"#5e4634", style:"bar",   stone:true},
-  {at:30,  name:"철 검",            c:"#c9d3e2", blade:["#eef1f6","#8b95a5"], guard:["#8a93a3","#4c5463"], grip:"#4a2f1d", wrap:"#8a5c3a", style:"bar",   rivets:true},
-  {at:50,  name:"강철 검",          c:"#cfe3ff", blade:["#ffffff","#a9b8cc"], guard:["#b2bdcc","#5d6a7f"], grip:"#262a35", wrap:"#56607a", style:"curl",  glow:"#cfe3ff", g:.28, glint:true},
-  {at:75,  name:"은빛 검",          c:"#e3eeff", blade:["#ffffff","#c6d6ec"], guard:["#f4f7fc","#9fb0c6"], grip:"#2e3550", wrap:"#7d8fc4", style:"curl",  glow:"#e8f1ff", g:.45, gem:"#7fb2ff", glint:true},
-  {at:100, name:"황금 검",          c:"#ffd25e", blade:["#fff6cf","#e7b23a"], guard:["#ffe896","#c48a18"], grip:"#5a2b12", wrap:"#b5602a", style:"wing",  glow:"#ffd25e", g:.55, gem:"#ff4d4d", glint:true, runes:"#fff0b0"},
-  {at:130, name:"루비 불꽃 검",     c:"#ff6a3d", blade:["#ffe1d6","#e0362c"], guard:["#ffd77a","#c98a1c"], grip:"#3b0d0d", wrap:"#9a1f1f", style:"wing",  glow:"#ff5a2e", g:.7,  gem:"#ff2a4a", glint:true, runes:"#ffd36b", aura:"flame", stars:5},
-  {at:170, name:"사파이어 얼음 검", c:"#59c8ff", blade:["#f0fdff","#2f8cff"], guard:["#e8f7ff","#6fb3e6"], grip:"#0e2350", wrap:"#2f5aa8", style:"wing",  glow:"#59c8ff", g:.75, gem:"#2f6bff", glint:true, runes:"#c8f0ff", aura:"ice", stars:7},
-  {at:220, name:"자수정 번개 검",   c:"#c07bff", blade:["#f6eaff","#9b4dff"], guard:["#ffe8a0","#c9a23a"], grip:"#2a0e4a", wrap:"#6b2fb0", style:"grand", glow:"#c07bff", g:.85, gem:"#d26bff", glint:true, runes:"#f3d9ff", aura:"bolt", stars:9},
-  {at:280, name:"전설의 무지개 검", c:"#fff2a8", blade:["#ff6b6b","#ffd25e","#5fdc9c","#59c8ff","#c07bff"], guard:["#fff8d0","#e9c25a"], grip:"#1d1033", wrap:"#ffe9a8", style:"grand", glow:"#ffffff", g:.95, gem:"#ffffff", glint:true, runes:"#ffffff", aura:"rays", stars:14, rainbow:true}
+  {at:0,   gr:"일반", name:"나무 검",          c:"#d9a46c", blade:["#e6b47c","#9a6334"], guard:["#8a5a2e","#4f3017"], grip:"#3d2716", wrap:"#7a4d27", style:"bar",   wood:true},
+  {at:15,  gr:"일반", name:"돌 검",            c:"#b9bcc2", blade:["#c6c9ce","#6f7379"], guard:["#777b82","#44474d"], grip:"#3a2a1e", wrap:"#5e4634", style:"bar",   stone:true},
+  {at:30,  gr:"고급", name:"철 검",            c:"#c9d3e2", blade:["#eef1f6","#8b95a5"], guard:["#8a93a3","#4c5463"], grip:"#4a2f1d", wrap:"#8a5c3a", style:"bar",   rivets:true},
+  {at:50,  gr:"고급", name:"강철 검",          c:"#cfe3ff", blade:["#ffffff","#a9b8cc"], guard:["#b2bdcc","#5d6a7f"], grip:"#262a35", wrap:"#56607a", style:"curl",  glow:"#cfe3ff", g:.28, glint:true},
+  {at:75,  gr:"희귀", name:"은빛 검",          c:"#e3eeff", blade:["#ffffff","#c6d6ec"], guard:["#f4f7fc","#9fb0c6"], grip:"#2e3550", wrap:"#7d8fc4", style:"curl",  glow:"#e8f1ff", g:.45, gem:"#7fb2ff", glint:true},
+  {at:100, gr:"희귀", name:"황금 검",          c:"#ffd25e", blade:["#fff6cf","#e7b23a"], guard:["#ffe896","#c48a18"], grip:"#5a2b12", wrap:"#b5602a", style:"wing",  glow:"#ffd25e", g:.55, gem:"#ff4d4d", glint:true, runes:"#fff0b0"},
+  {at:130, gr:"영웅", name:"루비 불꽃 검",     c:"#ff6a3d", blade:["#ffe1d6","#e0362c"], guard:["#ffd77a","#c98a1c"], grip:"#3b0d0d", wrap:"#9a1f1f", style:"wing",  glow:"#ff5a2e", g:.7,  gem:"#ff2a4a", glint:true, runes:"#ffd36b", aura:"flame", stars:5},
+  {at:170, gr:"영웅", name:"사파이어 얼음 검", c:"#59c8ff", blade:["#f0fdff","#2f8cff"], guard:["#e8f7ff","#6fb3e6"], grip:"#0e2350", wrap:"#2f5aa8", style:"wing",  glow:"#59c8ff", g:.75, gem:"#2f6bff", glint:true, runes:"#c8f0ff", aura:"ice", stars:7},
+  {at:220, gr:"전설", name:"자수정 번개 검",   c:"#c07bff", blade:["#f6eaff","#9b4dff"], guard:["#ffe8a0","#c9a23a"], grip:"#2a0e4a", wrap:"#6b2fb0", style:"grand", glow:"#c07bff", g:.85, gem:"#d26bff", glint:true, runes:"#f3d9ff", aura:"bolt", stars:9},
+  {at:280, gr:"전설", name:"전설의 무지개 검", c:"#fff2a8", blade:["#ff6b6b","#ffd25e","#5fdc9c","#59c8ff","#c07bff"], guard:["#fff8d0","#e9c25a"], grip:"#1d1033", wrap:"#ffe9a8", style:"grand", glow:"#ffffff", g:.95, gem:"#ffffff", glint:true, runes:"#ffffff", aura:"rays", stars:14, rainbow:true},
+  {at:360, gr:"신화", name:"엑스칼리버",       c:"#ffe27a", blade:["#ffffff","#cfd8e8"], guard:["#fff3b0","#c9961c"], grip:"#1f2a66", wrap:"#ffd25e", style:"grand", glow:"#ffe27a", g:.95, gem:"#3d7bff", glint:true, runes:"#ffe9a0", aura:"rays", rayc:"#ffe27a", stars:12, w:16,
+    desc:"아서왕 전설 속 호수의 여인이 건넨 검"},
+  {at:450, gr:"신화", name:"쿠사나기의 검",    c:"#6bf0b0", blade:["#f2fff8","#8fdcc0"], guard:["#e8d48a","#7a5a1a"], grip:"#1c1c24", wrap:"#e8e8f0", style:"tsuba", glow:"#6bf0b0", g:.85, glint:true, aura:"wind", stars:9, w:10,
+    desc:"일본 신화 속 풀을 베어 불길을 막은 검"},
+  {at:540, gr:"신화", name:"간장과 막야",      c:"#ff8fa8", glow:"#ff8fa8", g:.6, stars:8, w:12,
+    twin:[{blade:["#b8c2e2","#262c44"],guard:["#6a7292","#20243a"],grip:"#14162a",wrap:"#4a5480",style:"wing",gem:"#6b7bff",glint:true,runes:"#b8c4ff",glow:"#7f8cff",g:.5},
+          {blade:["#ffffff","#f0c8d4"],guard:["#ffe0e8","#c2536e"],grip:"#3a0e1c",wrap:"#e86a8a",style:"wing",gem:"#ff3d6b",glint:true,runes:"#ffd0dc",glow:"#ff8fa8",g:.5}],
+    desc:"중국 전설 속 부부 대장장이가 만든 한 쌍의 검"},
+  {at:640, gr:"신화", name:"듀랜달",           c:"#e8e0ff", blade:["#ffffff","#d4d0f0"], guard:["#fff8d0","#b88a2a"], grip:"#3a2a66", wrap:"#c9b8ff", style:"grand", glow:"#ffffff", g:.95, gem:"#ff4d6b", glint:true, runes:"#ffffff", aura:"rays", rayc:"#e8e0ff", pillar:true, stars:12, w:17,
+    desc:"프랑스 영웅 롤랑의 부러지지 않는 검"},
+  {at:750, gr:"초월", name:"그람",             c:"#59a8ff", blade:["#e6f4ff","#2f6bd8"], guard:["#cfe0ff","#2a3f80"], grip:"#0b1430", wrap:"#3a5ab0", style:"grand", glow:"#4f9dff", g:.95, gem:"#9fd8ff", glint:true, runes:"#bfe6ff", aura:"flame", flame:["#1a3dff","#4fb0ff","#e0f6ff"], stars:10, w:17,
+    desc:"북유럽 영웅 시구르드가 용을 무찌른 검"},
+  {at:870, gr:"초월", name:"칠지도",           c:"#ffc04d", blade:["#fff0c0","#c98a1c"], guard:["#ffe18a","#8a5a10"], grip:"#3a1e08", wrap:"#c98a1c", style:"bar",   glow:"#ffc04d", g:.95, glint:true, branches:true, aura:"rays", rayc:"#ffc04d", stars:12, w:11,
+    desc:"백제에서 만든 일곱 갈래의 칼"},
+  {at:1000, gr:"초월", name:"사인검",           c:"#ff6b8a", blade:["#ffffff","#c0c8dc"], guard:["#ffd6a0","#a0301e"], grip:"#5a0e1a", wrap:"#ffcf5e", style:"curl",  glow:"#ff6b8a", g:1,   gem:"#ffd25e", glint:true, dipper:true, aura:"rays", rayc:"#ffd25e", pillar:true, stars:16, w:13,
+    desc:"조선 왕실이 북두칠성을 새겨 만든 최고의 검"}
 ];
+const gradeHTML=t=>`<span class="gr${t.gr==="초월"?" top":""}" style="--grc:${GRADES[t.gr]}">${t.gr}</span>`;
 function tierOf(lv){ let t=0; for(let i=0;i<TIERS.length;i++) if(lv>=TIERS[i].at) t=i; return t; }
 
 let svgSeq=0;
@@ -538,23 +559,44 @@ function star(x,y,r,fill,cls,delay){
 }
 /* lv: 강화 수치, mini: 순위표용 간단 버전 */
 function swordSVG(lv,mini){
-  const ti=tierOf(lv), t=TIERS[ti], id="s"+(svgSeq++);
-  const w=ti>=8?17:ti>=5?15:12;           // 칼날 반폭
+  const ti=tierOf(lv), t=TIERS[ti];
+  const open=`<svg viewBox="0 0 120 380" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">`;
+  if(t.twin){
+    const back=`<ellipse cx="60" cy="170" rx="${mini?52:72}" ry="190" fill="${t.glow}" opacity=".16"/>`;
+    let st=""; if(!mini) for(let i=0;i<t.stars;i++){ st+=star(10+((i*37)%100),20+((i*71)%250),1.4+(i%3)*.7,i%2?"#ff8fa8":"#9fb0ff","tw",(i*.21).toFixed(2)); }
+    return open+back+`<g transform="rotate(-14 60 300)">${swordCore(Object.assign({},t,t.twin[0],{stars:0}),ti,mini)}</g><g transform="rotate(14 60 300)">${swordCore(Object.assign({},t,t.twin[1],{stars:0}),ti,mini)}</g>`+st+`</svg>`;
+  }
+  return open+swordCore(t,ti,mini)+`</svg>`;
+}
+function swordCore(t,ti,mini){
+  const id="s"+(svgSeq++);
+  const w=t.w||(ti>=8?17:ti>=5?15:12);           // 칼날 반폭
   const top=8, sh=48, base=262;            // 끝, 어깨, 칼날 끝
   const bladeStops=t.blade.map((c,i)=>`<stop offset="${(i/(t.blade.length-1))*100}%" stop-color="${c}"/>`).join("");
-  let s=`<svg viewBox="0 0 120 380" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+  let s=`<defs>
     <linearGradient id="${id}b" x1="0" y1="0" x2="${t.rainbow?0:1}" y2="${t.rainbow?1:0}">${bladeStops}</linearGradient>
     <linearGradient id="${id}gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t.guard[0]}"/><stop offset="1" stop-color="${t.guard[1]}"/></linearGradient>
     <radialGradient id="${id}gl"><stop offset="0%" stop-color="${t.glow||"#000"}" stop-opacity="${t.g||0}"/><stop offset="100%" stop-color="${t.glow||"#000"}" stop-opacity="0"/></radialGradient>
     <radialGradient id="${id}gem" cx=".35" cy=".35"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${t.gem||"#fff"}"/><stop offset="1" stop-color="${t.gem||"#fff"}" stop-opacity=".75"/></radialGradient>
-    <linearGradient id="${id}fl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff3d1a"/><stop offset=".55" stop-color="#ff9a2e"/><stop offset="1" stop-color="#fff2a0" stop-opacity="0"/></linearGradient>
+    <linearGradient id="${id}fl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${(t.flame||[])[0]||"#ff3d1a"}"/><stop offset=".55" stop-color="${(t.flame||[])[1]||"#ff9a2e"}"/><stop offset="1" stop-color="${(t.flame||[])[2]||"#fff2a0"}" stop-opacity="0"/></linearGradient>
   </defs>`;
 
   /* ---- 뒤쪽 오라 ---- */
   if(t.glow) s+=`<ellipse cx="60" cy="160" rx="${mini?50:64}" ry="185" fill="url(#${id}gl)"/>`;
   if(!mini && t.aura==="rays"){
-    let r=""; for(let i=0;i<16;i++){ const a=i*22.5; r+=`<polygon points="60,150 ${60+Math.cos((a-3)*Math.PI/180)*170},${150+Math.sin((a-3)*Math.PI/180)*170} ${60+Math.cos((a+3)*Math.PI/180)*170},${150+Math.sin((a+3)*Math.PI/180)*170}" fill="#fff" opacity="${i%2?.08:.16}"/>`; }
-    s+=`<g class="spinrays rainbow">${r}</g><circle cx="60" cy="150" r="74" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="3 6"/>`;
+    let r=""; for(let i=0;i<16;i++){ const a=i*22.5; r+=`<polygon points="60,150 ${60+Math.cos((a-3)*Math.PI/180)*170},${150+Math.sin((a-3)*Math.PI/180)*170} ${60+Math.cos((a+3)*Math.PI/180)*170},${150+Math.sin((a+3)*Math.PI/180)*170}" fill="${t.rayc||"#fff"}" opacity="${i%2?.08:.16}"/>`; }
+    s+=`<g class="spinrays ${t.rainbow?"rainbow":""}">${r}</g><circle cx="60" cy="150" r="74" fill="none" stroke="${t.rayc||"#fff"}" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="3 6"/>`;
+  }
+  if(!mini && t.pillar){
+    s+=`<rect class="frost" x="${60-w-10}" y="-40" width="${2*w+20}" height="330" rx="${w+10}" fill="${t.glow}" opacity=".18"/>`;
+  }
+  if(!mini && t.aura==="wind"){
+    s+=`<g class="frost" fill="none" stroke="${t.glow}" stroke-width="2.2" stroke-linecap="round" opacity=".85">`;
+    [[60-w-6,230,-1],[60+w+6,190,1],[60-w-6,130,-1],[60+w+6,90,1]].forEach(([x,y,d])=>{
+      s+=`<path d="M${x} ${y} q${d*26} -14 ${d*14} -40 q${-d*8} -16 ${d*10} -30"/>`;
+      s+=`<path d="M${x+d*20} ${y-50} q${d*6} -6 ${d*2} -14 q${-d*10} 4 ${-d*2} 14z" fill="${t.glow}" stroke="none"/>`;
+    });
+    s+=`</g>`;
   }
   if(!mini && t.aura==="flame"){
     const flames=[[60-w-6,240,16,90,0],[60+w+6,236,16,100,.15],[60-w-2,170,12,70,.3],[60+w+2,160,12,74,.08],[60,110,10,60,.22]];
@@ -597,6 +639,18 @@ function swordSVG(lv,mini){
     let r=""; for(let i=0;i<5;i++){ const y=sh+34+i*30; r+=`<path d="M57 ${y} l3 -5 3 5 -3 5z M60 ${y+9} v5" stroke="${t.runes}" stroke-width="1.3" fill="${t.runes}" fill-opacity=".5"/>`; }
     s+=`<g class="runeglow" style="filter:drop-shadow(0 0 3px ${t.glow})">${r}</g>`;
   }
+  if(t.branches){
+    [[80,-1],[140,-1],[200,-1],[110,1],[170,1],[230,1]].forEach(([y,d])=>{
+      const x=60+d*w;
+      s+=`<polygon points="${x},${y} ${x+d*17},${y-30} ${x+d*20},${y-28} ${x},${y-12}" fill="url(#${id}b)" stroke="rgba(0,0,0,.45)" stroke-width="1.3" stroke-linejoin="round"/>`;
+    });
+  }
+  if(t.dipper && !mini){
+    const P=[[60,72],[57,94],[62,116],[59,140],[65,162],[59,184],[54,160]];
+    s+=`<g class="runeglow" style="filter:drop-shadow(0 0 3px #ffd25e)"><polyline points="${P.map(p=>p.join(",")).join(" ")} ${P[3].join(",")}" fill="none" stroke="#ffd25e" stroke-width="1" stroke-opacity=".8"/>`;
+    P.forEach(([x,y])=>{ s+=`<circle cx="${x}" cy="${y}" r="2.6" fill="#ffe9a0"/>`; });
+    s+=`</g>`;
+  }
   s+=`</g>`;
 
   /* ---- 손잡이 받침(가드) ---- */
@@ -610,6 +664,10 @@ function swordSVG(lv,mini){
     s+=`<path d="M28 ${base} H92 Q100 ${base} 100 ${base+7} Q100 ${base+14} 92 ${base+14} H28 Q20 ${base+14} 20 ${base+7} Q20 ${base} 28 ${base}Z" ${gs}/>`;
     s+=`<circle cx="18" cy="${base+2}" r="6" ${gs}/><circle cx="102" cy="${base+2}" r="6" ${gs}/>`;
     s+=`<rect x="30" y="${base+2}" width="60" height="3" rx="1.5" fill="#fff" opacity=".35"/>`;
+  }else if(t.style==="tsuba"){
+    s+=`<ellipse cx="60" cy="${base+7}" rx="26" ry="9" ${gs}/>`;
+    s+=`<ellipse cx="60" cy="${base+5}" rx="20" ry="5" fill="#fff" opacity=".22"/>`;
+    s+=`<circle cx="46" cy="${base+7}" r="2.4" fill="#3a2a0a"/><circle cx="74" cy="${base+7}" r="2.4" fill="#3a2a0a"/>`;
   }else if(t.style==="wing"){
     s+=`<path d="M60 ${base-6} C46 ${base-6} 34 ${base-14} 12 ${base-10} C22 ${base} 30 ${base+10} 44 ${base+14} L76 ${base+14} C90 ${base+10} 98 ${base} 108 ${base-10} C86 ${base-14} 74 ${base-6} 60 ${base-6}Z" ${gs}/>`;
     s+=`<path d="M18 ${base-9} C30 ${base-10} 40 ${base-6} 52 ${base-3}" stroke="#fff" stroke-opacity=".45" stroke-width="1.3" fill="none"/><path d="M102 ${base-9} C90 ${base-10} 80 ${base-6} 68 ${base-3}" stroke="#fff" stroke-opacity=".45" stroke-width="1.3" fill="none"/>`;
@@ -644,11 +702,11 @@ function swordSVG(lv,mini){
       s+=star(x,y,r,t.rainbow?"#fff":t.glow,"tw",(i*0.21).toFixed(2));
     }
   }
-  return s+`</svg>`;
+  return s;
 }
 
 /* 검 도감 */
-$("codex").innerHTML=TIERS.map(t=>`<figure style="--c:${t.c}"><div class="sv">${swordSVG(t.at)}</div><figcaption><b>+${t.at}</b>${t.name}</figcaption></figure>`).join("");
+$("codex").innerHTML=TIERS.map(t=>`<figure style="--c:${t.c}" title="${t.desc||""}"><div class="sv">${swordSVG(t.at)}</div><figcaption><b>+${t.at}</b>${t.name}<span class="grc" style="--grc:${t.gr==="초월"?"#ffd25e":GRADES[t.gr]}">${t.gr}</span></figcaption></figure>`).join("");
 $("pips").innerHTML=TIERS.map(()=>"<i></i>").join("");
 
 /* 떠다니는 불씨 */
@@ -901,7 +959,7 @@ function renderSword(){
   const ti=tierOf(g.level), t=TIERS[ti];
   if(ti!==shownTier){ $("swordbox").innerHTML=swordSVG(g.level); shownTier=ti; setTierColor(ti); $("forge").style.setProperty("--rays",ti>=5?(.25+ti*.07).toFixed(2):"0"); }
   $("lvl").textContent="+"+g.level;
-  $("tiername").textContent=t.name;
+  $("tiername").innerHTML=t.name+gradeHTML(t);
   [...$("pips").children].forEach((p,i)=>p.classList.toggle("on",i<=ti));
   const nx=TIERS[ti+1];
   if(nx){
@@ -921,7 +979,7 @@ function cracks(){
 }
 function tierUpShow(ti){
   const t=TIERS[ti]; const box=document.createElement("div"); box.className="tierup"; box.style.setProperty("--tu",t.c);
-  box.innerHTML=`<div class="burst"></div><div class="inner"><div class="big">${swordSVG(t.at)}</div><div class="label">단계 상승!</div><div class="tname"></div></div>`;
+  box.innerHTML=`<div class="burst"></div><div class="inner"><div class="big">${swordSVG(t.at)}</div><div class="label">${t.gr} 등급!</div><div class="tname"></div><div class="label" style="letter-spacing:0;font-size:16px">${t.desc||""}</div></div>`;
   box.querySelector(".tname").textContent=t.name+" 획득";
   $("gameCard").appendChild(box); setTimeout(()=>box.remove(),1950);
   burstTierUp(t.c); Sfx.tierUp();
@@ -1084,7 +1142,7 @@ function finish(){
   $("rMode").textContent=MODES[g.mode].label+" · "+GAME_SECONDS+"초";
   $("rSword").innerHTML=swordSVG(g.level);
   $("rLevel").textContent="+"+g.level;
-  $("rTier").textContent=TIERS[ti].name;
+  $("rTier").innerHTML=TIERS[ti].name+gradeHTML(TIERS[ti]);
   $("rOk").textContent=g.ok; $("rWin").textContent=g.win; $("rFail").textContent=g.fail; $("rJp").textContent=g.jackpots;
   const list=$("reviewList"); list.textContent="";
   g.wrong.forEach(w=>{
@@ -1137,7 +1195,7 @@ function renderBoard(){
     const mini=document.createElement("span");mini.className="mini";mini.innerHTML=swordSVG(r.level,true);
     const who=document.createElement("span");who.className="who";who.textContent=r.name||"이름 없음";
     const sub=document.createElement("span");sub.className="sub";
-    sub.textContent=t.name+" · "+(r.correct||0)+"문제 맞힘";
+    sub.textContent=t.name+" · "+t.gr+" · "+(r.correct||0)+"문제 맞힘";
     who.appendChild(sub);
     const pts=document.createElement("span");pts.className="pts";pts.textContent="+"+r.level;
     li.append(no,mini,who,pts); ol.appendChild(li);
