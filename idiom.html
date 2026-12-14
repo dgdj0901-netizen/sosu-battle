@@ -1267,7 +1267,7 @@ async function saveScore(){
   let improved, where="local";
   if(board.db){
     try{
-      const ref=doc(board.db,"swords",row.id);
+      const ref=doc(board.db,"swordsIdiom",row.id);
       const snap=await getDoc(ref);
       const prev=snap.exists()?snap.data():null;
       improved=!prev||typeof prev.level!=="number"||row.level>prev.level;
@@ -1286,7 +1286,7 @@ function initShared(){
   if(!board.configured){ renderBoard(); return; }
   try{
     board.db=getFirestore(initializeApp(firebaseConfig));
-    onSnapshot(query(collection(board.db,"swords"),orderBy("level","desc"),limit(600)),snap=>{
+    onSnapshot(query(collection(board.db,"swordsIdiom"),orderBy("level","desc"),limit(600)),snap=>{
       board.shared=snap.docs.map(d=>Object.assign({id:d.id},d.data())); renderBoard();
     },err=>{ console.warn("순위표 연결 실패",err); board.shared=null; renderBoard(); });
   }catch(e){ console.warn(e); board.db=null; }
